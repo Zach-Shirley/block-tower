@@ -1,6 +1,6 @@
 # Block Tower
 
-**Status: Finished (v1.0, December 2026).** Playable on desktop and phones, installable, plays offline.
+**Status: Finished (v1.1, December 2026).** Playable on desktop and phones, installable, plays offline.
 
 A stacking game with real physics. A crane swings toy blocks back and forth over a little wooden table. Drop each one at the right moment and build the tallest tower you can, but the blocks wobble, slide and tip. A block that falls off the table costs a heart.
 
@@ -45,9 +45,9 @@ All music and sound effects are synthesised in code with Web Audio (`src/audio.t
 
 ## Verification
 
-- `npm test` (10 tests):
+- `npm test` (12 tests):
   - physics: a box comes to rest on the ground; a stack of 8 boxes stands still for 20 seconds; a plank hanging too far over an edge tips off while a balanced one stays; a box dropped on its corner falls flat;
-  - game: the crane swings over the table and needs a moment between drops; blocks dropped in the middle stack up; a block dropped past the edge costs a heart; losing every heart ends the game; turning a block; a careful bot builds a tower over 4 m on every difficulty.
+  - game: the crane swings over the table and needs a moment between drops; blocks dropped in the middle stack up; a block dropped past the edge costs a heart; losing every heart ends the game; turning a block; a careful bot builds a tower over 4 m on every difficulty; a block only counts once it has landed and rested, and edge drops that never land set no record; turning works during the gap after a drop.
 - Headless Chromium (Playwright):
   - how-to, menu and play at 1280×720, 390×844 and 844×390;
   - real taps, clicks and keys to drop and turn blocks;
@@ -56,10 +56,16 @@ All music and sound effects are synthesised in code with Web Audio (`src/audio.t
   - game over, with Enter to build again;
   - the service worker registers;
   - no console errors.
+- A Haiku play-test agent played the live v1.0 with real keys, clicks and taps at 3 sizes, with no console errors. Fixed in v1.1 from its findings:
+  - a block counted for the best height the moment it left the crane, so drops that fell off the table could still set a record; blocks now have to rest for a moment first;
+  - Space after pausing pressed the focused Resume button and unpaused the game;
+  - turning was ignored during the short gap after each drop;
+  - heights now show the same two decimals everywhere.
 - Not tested: real phones and how the music sounds on phone speakers.
 
 ## Known limitations
 
+- A collapse that sends several blocks off the table costs a heart for each one.
 - One endless mode per difficulty. Best heights are stored per device (localStorage).
 - The physics is tuned for small towers of a few dozen blocks; very tall piles get slower to simulate.
 

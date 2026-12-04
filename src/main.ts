@@ -170,8 +170,8 @@ function handle(events: Event[]) {
   }
 }
 function hud() {
-  $('h-height').textContent = `${tower.height.toFixed(1)} m`;
-  $('h-best').textContent = `${tower.best.toFixed(1)} m`;
+  $('h-height').textContent = `${tower.height.toFixed(2)} m`;
+  $('h-best').textContent = `${tower.best.toFixed(2)} m`;
   $('h-hearts').textContent = '♥'.repeat(Math.max(0, tower.hearts)) + '♡'.repeat(Math.max(0, tower.cfg.hearts - tower.hearts));
 }
 function banner(text: string) { const b = $('banner'); b.textContent = text; b.classList.remove('show'); void b.offsetWidth; b.classList.add('show'); }
@@ -192,12 +192,16 @@ function gameOver() {
   setTimeout(() => {
     $('end-title').textContent = isBest && prev ? 'New record!' : 'Tower down!';
     $('end-score').textContent = `${h.toFixed(2)} m`;
-    $('end-text').textContent = `${tower.dropped} blocks dropped on ${diff}. ` + (isBest ? (prev ? `Beat your old best of ${prev.toFixed(2)} m!` : 'Your first record!') : `Your best is ${prev.toFixed(2)} m.`);
+    $('end-text').textContent = `${tower.dropped} blocks dropped on ${diff}. ` + (isBest ? (prev ? `Beat your old best of ${prev.toFixed(2)} m!` : 'Your first record!') : prev ? `Your best is ${prev.toFixed(2)} m.` : 'Nothing stayed on the table. Tip: drop when the crane is over the middle.');
     if (isBest && prev) sfx('best');
     show('end');
   }, 1200);
 }
-function pause() { if (state !== 'play') return; state = 'paused'; setPlaying(false); show('paused'); }
+function pause() {
+  if (state !== 'play') return; state = 'paused'; setPlaying(false); show('paused');
+  // don't leave Resume focused: a reflex Space (drop) press would unpause
+  (document.activeElement as HTMLElement | null)?.blur();
+}
 function resume() { if (state !== 'paused') return; state = 'play'; hideAll(); setPlaying(true); last = performance.now(); acc = 0; }
 
 // ---------- overlays ----------
@@ -214,7 +218,7 @@ function syncToggles() {
   $('sfx-btn').setAttribute('aria-pressed', String(p.sfx)); $('sfx-btn').textContent = `🔊 Sound: ${p.sfx ? 'On' : 'Off'}`;
 }
 function buildDiffs() {
-  $('diffs').innerHTML = DIFFS.map(d => `<button class="diff" type="button" data-d="${d}" aria-pressed="${d === diff}">${d[0].toUpperCase() + d.slice(1)}<em>${bestOf(d) ? `best ${bestOf(d).toFixed(1)} m` : `${DIFF_CFG[d].hearts} ♥`}</em></button>`).join('');
+  $('diffs').innerHTML = DIFFS.map(d => `<button class="diff" type="button" data-d="${d}" aria-pressed="${d === diff}">${d[0].toUpperCase() + d.slice(1)}<em>${bestOf(d) ? `best ${bestOf(d).toFixed(2)} m` : `${DIFF_CFG[d].hearts} ♥`}</em></button>`).join('');
 }
 $('diffs').addEventListener('click', e => {
   const b = (e.target as HTMLElement).closest('.diff') as HTMLElement | null; if (!b) return;
@@ -225,7 +229,7 @@ function openMenu() {
   tower = new Tower('easy', 3);
   $('hud').hidden = true; $('rotate').hidden = true;
   const any = DIFFS.some(d => bestOf(d));
-  $('records').textContent = any ? 'Records: ' + DIFFS.filter(d => bestOf(d)).map(d => `${d} ${bestOf(d).toFixed(1)} m`).join(' · ') : '';
+  $('records').textContent = any ? 'Records: ' + DIFFS.filter(d => bestOf(d)).map(d => `${d} ${bestOf(d).toFixed(2)} m`).join(' · ') : '';
   buildDiffs(); syncToggles(); show('menu');
 }
 

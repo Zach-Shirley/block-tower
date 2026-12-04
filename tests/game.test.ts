@@ -37,6 +37,21 @@ describe('Block Tower', () => {
     for (let k = 0; k < 3; k++) { for (let i = 0; i < 600 && !(t.ready && t.craneX > t.craneRange - 0.1); i++) t.step(DT); t.drop(); run(t, 4); }
     expect(t.over).toBe(true);
     expect(t.drainEvents().some(e => e.type === 'over')).toBe(true);
+    // nothing ever stood, so there is no height record
+    expect(t.best).toBe(0);
+  });
+  it('a block only counts for height once it has landed and rested', () => {
+    const t = new Tower('easy', 6);
+    dropCentre(t);
+    for (let i = 0; i < 20; i++) { t.step(DT); expect(t.best).toBe(0); }
+    run(t, 3);
+    expect(t.best).toBeGreaterThan(0.3); expect(t.best).toBeLessThan(1.2);
+  });
+  it('turning works during the gap after a drop', () => {
+    const t = new Tower('normal', 7);
+    dropCentre(t); t.step(DT);
+    const a = t.currentSize(); t.rotate(); const b = t.currentSize();
+    expect(b.w).toBeCloseTo(a.h);
   });
   it('rotating turns the next block on its side', () => {
     const t = new Tower('normal', 5);

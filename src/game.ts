@@ -49,6 +49,8 @@ export class Tower {
   events: Event[] = [];
   private r: () => number;
   private marks = 0;
+  /** Seconds each block has been slow; a block only counts once it has rested a moment (not the instant it's released). */
+  private slowFor = new Map<Body, number>();
   constructor(public diff: Diff, seed = Date.now()) {
     this.r = rng(seed);
     this.cfg = DIFF_CFG[diff];
@@ -70,7 +72,8 @@ export class Tower {
   get craneRange() { return this.cfg.platform / 2 + 0.9; }
   get ready() { return this.readyIn <= 0 && !this.over; }
   currentSize() { const s = this.current; return this.rotated ? { w: s.h, h: s.w } : { w: s.w, h: s.h }; }
-  rotate() { if (!this.ready) return; this.rotated = !this.rotated; this.events.push({ type: 'rotate' }); }
+  // turning works during the short gap after a drop too: it applies to the next block
+  rotate() { if (this.over) return; this.rotated = !this.rotated; this.events.push({ type: 'rotate' }); }
   drop() {
     if (!this.ready) return false;
     const { w, h } = this.currentSize();
@@ -97,10 +100,14 @@ export class Tower {
     // blocks that fell off
     for (const b of [...this.blocks]) {
       if (b.pos.y < LOST_Y) {
-        this.world.remove(b); this.blocks = this.blocks.filter(x => x !== b);
+        this.world.remove(b); this.blocks = this.blocks.filter(x => x !== b); this.slowFor.delete(b);
         this.lost++; this.hearts--; this.events.push({ type: 'lost' });
         if (this.hearts <= 0) { this.over = true; this.events.push({ type: 'over' }); return; }
       }
+    }
+    for (const b of this.blocks) {
+      const slow = Math.hypot(b.vel.x, b.vel.y) <= 0.4 && Math.abs(b.w) <= 0.6;
+      this.slowFor.set(b, slow ? (this.slowFor.get(b) ?? 0) + dt : 0);
     }
     this.height = this.measure();
     let top = 0;
@@ -118,7 +125,7 @@ export class Tower {
   measure() {
     let top = 0;
     for (const b of this.blocks) {
-      if (Math.hypot(b.vel.x, b.vel.y) > 0.4 || Math.abs(b.w) > 0.6) continue;
+      if ((this.slowFor.get(b) ?? 0) < 0.3) continue;
       if (Math.abs(b.pos.x) > this.cfg.platform / 2 + 1.5) continue;
       for (const c of b.corners()) if (c.y > top) top = c.y;
     }
