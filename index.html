@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#5aa6d6" />
+    <meta name="description" content="Block Tower: a crane swings toy blocks over a little platform. Drop them to build the tallest tower you can, with real wobbly physics." />
+    <meta property="og:title" content="Block Tower" />
+    <meta property="og:description" content="Stack wobbly toy blocks as high as you can. Real physics: balance them or watch them tumble." />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <title>Block Tower</title>
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+
+    <div class="hud" id="hud" hidden>
+      <div class="pill"><span class="lbl">Height</span><b id="h-height">0.0 m</b></div>
+      <div class="pill"><span class="lbl">Best</span><b id="h-best">0.0 m</b></div>
+      <div class="pill hearts" id="h-hearts">♥♥♥</div>
+      <button class="pill btn-pause" id="pause" type="button" aria-label="Pause">❚❚</button>
+    </div>
+    <button class="tb" id="rotate" type="button" aria-label="Turn block" hidden>⟳</button>
+    <div class="banner" id="banner"></div>
+
+    <section class="overlay" id="menu">
+      <div class="panel">
+        <h1 class="logo">Block <span>Tower</span></h1>
+        <p class="tag">Drop toy blocks from the crane. Build as high as you can!</p>
+        <div class="diffs" id="diffs"></div>
+        <button class="btn primary" id="play" type="button">Build!</button>
+        <button class="btn" id="how-btn" type="button">How to play</button>
+        <div class="toggles">
+          <button class="chip" id="music-btn" type="button" aria-pressed="true">♪ Music</button>
+          <button class="chip" id="sfx-btn" type="button" aria-pressed="true">🔊 Sound</button>
+        </div>
+        <p class="records" id="records"></p>
+      </div>
+    </section>
+
+    <section class="overlay" id="how" hidden>
+      <div class="panel">
+        <h2>How to play</h2>
+        <ul class="how">
+          <li>The crane swings a block back and forth. <b>Tap</b> the screen, <b>click</b>, or press <b>Space</b> or <b>↓</b> to drop it.</li>
+          <li><b>R</b>, <b>↑</b> or the <b>⟳</b> button turns the block on its side before you drop it.</li>
+          <li>Blocks are real wobbly physics: stack them so they balance. A block that falls off the platform costs a <b>heart</b> ♥.</li>
+          <li>Your score is the best height your tower reached (blocks have to come to rest to count).</li>
+          <li><b>Easy</b> has a wide platform and grippy blocks. <b>Hard</b> has a narrow one, a faster crane and slippery blocks.</li>
+          <li>Esc or P pauses. Enter builds again from the end screen.</li>
+        </ul>
+        <button class="btn primary" id="how-close" type="button">Got it</button>
+      </div>
+    </section>
+
+    <section class="overlay" id="paused" hidden>
+      <div class="panel">
+        <h2>Paused</h2>
+        <button class="btn primary" id="resume" type="button">Resume</button>
+        <button class="btn" id="restart" type="button">Restart</button>
+        <button class="btn" id="quit" type="button">Main menu</button>
+      </div>
+    </section>
+
+    <section class="overlay" id="end" hidden>
+      <div class="panel">
+        <h2 id="end-title">Tower down!</h2>
+        <p class="end-score" id="end-score"></p>
+        <p class="tag" id="end-text"></p>
+        <button class="btn primary" id="end-primary" type="button">Build again</button>
+        <button class="btn" id="end-secondary" type="button">Menu</button>
+      </div>
+    </section>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
